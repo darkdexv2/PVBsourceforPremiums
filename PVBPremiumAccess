@@ -1,0 +1,258 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Plants VS Brainrots Premiums Access",
+    LoadingTitle = "Loading Premium Features",
+    LoadingSubtitle = "by darkdex-thirst",
+    ConfigurationSaving = {
+        Enabled = false,
+        FolderName = nil,
+        FileName = "PVBConfig"
+    },
+    Discord = {
+        Enabled = true,
+        Invite = "aqS2kye6HC",
+        RememberJoins = true
+    },
+    KeySystem = false
+})
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local autoSecretEgg = false
+local autoGodlyEgg = false
+local autoMemeEgg = false
+local autoCollectEquip = false
+
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+MainTab:CreateButton({
+    Name = "Sell All Items",
+    Callback = function()
+        local ItemSell = ReplicatedStorage.Remotes.ItemSell
+        ItemSell:FireServer()
+        Rayfield:Notify({
+            Title = "Success",
+            Content = "Sold all items!",
+            Duration = 3,
+            Image = 4483362458
+        })
+    end,
+})
+
+MainTab:CreateButton({
+    Name = "Sell All Plants",
+    Callback = function()
+        local ItemSell = ReplicatedStorage.Remotes.ItemSell
+        local RemoteArgs = {
+            [2] = true
+        }
+        ItemSell:FireServer(unpack(RemoteArgs, 1, table.maxn(RemoteArgs)))
+        Rayfield:Notify({
+            Title = "Success",
+            Content = "Sold all plants!",
+            Duration = 3,
+            Image = 4483362458
+        })
+    end,
+})
+
+MainTab:CreateToggle({
+    Name = "Auto Open Secret Lucky Egg",
+    CurrentValue = false,
+    Flag = "AutoSecretEgg",
+    Callback = function(Value)
+        autoSecretEgg = Value
+        while autoSecretEgg do
+            local OpenEgg = ReplicatedStorage.Remotes.OpenEgg
+            OpenEgg:FireServer("Secret Lucky Egg")
+            task.wait(0.1)
+        end
+    end,
+})
+
+MainTab:CreateToggle({
+    Name = "Auto Open Godly Lucky Egg",
+    CurrentValue = false,
+    Flag = "AutoGodlyEgg",
+    Callback = function(Value)
+        autoGodlyEgg = Value
+        while autoGodlyEgg do
+            local OpenEgg = ReplicatedStorage.Remotes.OpenEgg
+            OpenEgg:FireServer("Godly Lucky Egg")
+            task.wait(0.1)
+        end
+    end,
+})
+
+MainTab:CreateToggle({
+    Name = "Auto Open Meme Lucky Egg",
+    CurrentValue = false,
+    Flag = "AutoMemeEgg",
+    Callback = function(Value)
+        autoMemeEgg = Value
+        while autoMemeEgg do
+            local OpenEgg = ReplicatedStorage.Remotes.OpenEgg
+            OpenEgg:FireServer("Meme Lucky Egg")
+            task.wait(0.1)
+        end
+    end,
+})
+
+MainTab:CreateToggle({
+    Name = "Auto Collect + Equip Best",
+    CurrentValue = false,
+    Flag = "AutoCollectEquip",
+    Callback = function(Value)
+        autoCollectEquip = Value
+        while autoCollectEquip do
+            local EquipBest = ReplicatedStorage.Remotes.EquipBest
+            EquipBest:Fire()
+            
+            local EquipBestBrainrots = ReplicatedStorage.Remotes.EquipBestBrainrots
+            EquipBestBrainrots:FireServer()
+            task.wait(0.1)
+        end
+    end,
+})
+
+MainTab:CreateButton({
+    Name = "Open Seed Shop For Easy Buy",
+    Callback = function()
+        local OpenUI = ReplicatedStorage.Remotes.OpenUI
+        local Seeds = Players.LocalPlayer.PlayerGui.Main.Seeds
+        OpenUI:Fire(Seeds, true)
+    end,
+})
+
+MainTab:CreateButton({
+    Name = "Open Gears Shop For Easy Buy",
+    Callback = function()
+        local OpenUI = ReplicatedStorage.Remotes.OpenUI
+        local Gears = Players.LocalPlayer.PlayerGui.Main.Gears
+        OpenUI:Fire(Gears, true)
+    end,
+})
+
+local SeedsTab = Window:CreateTab("Auto Buy Seeds", 4483362458)
+
+local seedsList = {
+    {name = "Dragon Fruit Seed", display = "Auto Buy Dragon Fruit"},
+    {name = "Eggplant Seed", display = "Auto Buy Eggplant Seed"},
+    {name = "Watermelon Seed", display = "Auto Buy Watermelon Seed"},
+    {name = "Grape Seed", display = "Auto Buy Grape Seed"},
+    {name = "Cocotank Seed", display = "Auto Buy Cocotank Seed"},
+    {name = "Carnivorous Plant Seed", display = "Auto Buy Carnivorous Plant Seed"},
+    {name = "Mr Carrot Seed", display = "Auto Buy Mr Carrot Seed"},
+    {name = "Tomatrio Seed", display = "Auto Buy Tomatrio Seed"},
+    {name = "Shroombino Seed", display = "Auto Buy Shroombino Seed"},
+    {name = "Mango Seed", display = "Auto Buy Mango Seed"},
+    {name = "King Limone Seed", display = "Auto Buy King Limone Seed"}
+}
+
+local autoSeeds = {}
+
+for i, seed in ipairs(seedsList) do
+    autoSeeds[seed.name] = false
+    
+    SeedsTab:CreateToggle({
+        Name = seed.display,
+        CurrentValue = false,
+        Flag = "AutoBuy" .. seed.name:gsub(" ", ""),
+        Callback = function(Value)
+            autoSeeds[seed.name] = Value
+            while autoSeeds[seed.name] do
+                local BuyItem = ReplicatedStorage.Remotes.BuyItem
+                BuyItem:FireServer(seed.name)
+                task.wait(0.1)
+            end
+        end,
+    })
+end
+
+local GearsTab = Window:CreateTab("Auto Buy Gears", 4483362458)
+
+local gearsList = {
+    "Banana Gun",
+    "Water Bucket",
+    "Frost Grenade",
+    "Frost Bowler",
+    "Carrot Launcher"
+}
+
+local autoGears = {}
+
+for i, gear in ipairs(gearsList) do
+    autoGears[gear] = false
+    
+    GearsTab:CreateToggle({
+        Name = "Auto Buy " .. gear,
+        CurrentValue = false,
+        Flag = "AutoBuy" .. gear:gsub(" ", ""),
+        Callback = function(Value)
+            autoGears[gear] = Value
+            while autoGears[gear] do
+                local BuyGear = ReplicatedStorage.Remotes.BuyGear
+                BuyGear:FireServer(gear)
+                task.wait(0.1)
+            end
+        end,
+    })
+end
+
+local MovementTab = Window:CreateTab("Movement", 4483362458)
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+MovementTab:CreateSlider({
+    Name = "Walk Speed",
+    Range = {16, 200},
+    Increment = 1,
+    CurrentValue = 16,
+    Flag = "SpeedSlider",
+    Callback = function(Value)
+        if player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character.Humanoid.WalkSpeed = Value
+        end
+    end,
+})
+
+local infiniteJumpEnabled = false
+
+MovementTab:CreateToggle({
+    Name = "Infinite Jump",
+    CurrentValue = false,
+    Flag = "InfiniteJump",
+    Callback = function(Value)
+        infiniteJumpEnabled = Value
+    end,
+})
+
+game:GetService("UserInputService").JumpRequest:connect(function()
+    if infiniteJumpEnabled then
+        if player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+        end
+    end
+end)
+
+local DiscordTab = Window:CreateTab("Discord", 4483362458)
+
+DiscordTab:CreateButton({
+    Name = "This script made by darkdex-thirst for premium users.",
+    Callback = function()
+        setclipboard("https://discord.gg/aqS2kye6HC")
+        Rayfield:Notify({
+            Title = "Discord Link Copied!",
+            Content = "Discord invite link copied to clipboard!",
+            Duration = 5,
+            Image = 4483362458
+        })
+    end,
+})
+
+Rayfield:LoadConfiguration()
